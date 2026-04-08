@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Janani AI — Pregnancy Assistant | जननी AI</title>
+  <meta name="description" content="Janani AI — Aapki pregnancy mein aapki sabse bharosemand saheli. Personalized diet plans, symptom tracking, report analysis aur bahut kuch." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤰</text></svg>" />
+</head>
+<body>
+
+<!-- Animated Background -->
+<div class="bg-canvas"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<div class="app-wrapper">
+
+  <!-- ══ HEADER ══════════════════════════════════════════════ -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-logo">🤰</div>
+      <div class="brand-text">
+        <h1 data-i18n="APP_TITLE">जननी AI</h1>
+        <p data-i18n="APP_SUBTITLE">Aapki Pregnancy Saheli · Your Prenatal Companion</p>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button class="api-key-btn" id="themeToggle" onclick="toggleTheme()" aria-label="Dark Mode Toggle" title="Switch Light/Dark Mode">🌓</button>
+      <button class="api-key-btn" id="openApiModal" aria-label="Gemini API Key Settings">
+        🔑 API Key
+      </button>
+    </div>
+  </header>
+
+  <!-- ══ DASHBOARD HERO ═════════════════════════════════════════ -->
+  <div class="greeting-banner" id="dashboardHero">
+    <div class="emoji-big" id="dashboardEmoji">🌸</div>
+    <div>
+      <h2 id="dashboardGreeting" data-i18n="DASHBOARD_GREET">Swagat hai! 🙏</h2>
+      <p id="dashboardQuote" data-i18n="DASHBOARD_QUOTE">"Janani aapki hamesha madad ke liye taiyar hai."</p>
+    </div>
+  </div>
+
+  <!-- ══ NAV TABS ══════════════════════════════════════════════ -->
+  <nav class="nav-tabs" role="tablist">
+    <button class="nav-tab active" id="tab-chat"    role="tab" aria-selected="true"  onclick="switchTab('chat')" data-i18n="TAB_CHAT">    💬 Chat</button>
+    <button class="nav-tab"        id="tab-diet"    role="tab" aria-selected="false" onclick="switchTab('diet')" data-i18n="TAB_DIET">    🥗 Diet</button>
+    <button class="nav-tab"        id="tab-symptom" role="tab" aria-selected="false" onclick="switchTab('symptom')" data-i18n="TAB_SYMPTON"> 🩺 Symptoms</button>
+    <button class="nav-tab"        id="tab-profile" role="tab" aria-selected="false" onclick="switchTab('profile')" data-i18n="TAB_PROFILE"> 👥 Profile & Tools</button>
+  </nav>
+
+  <!-- ══ CHAT PANEL ════════════════════════════════════════════ -->
+  <section class="panel active" id="panel-chat" role="tabpanel">
+
+    <div class="chat-wrap">
+      <!-- Quick suggestions -->
+      <div class="quick-chips" id="quickChips">
+        <button class="chip" onclick="sendQuick(this)">मुझे थकान हो रही है 😔</button>
+        <button class="chip" onclick="sendQuick(this)">आज का diet plan दें</button>
+        <button class="chip" onclick="sendQuick(this)">पेट में दर्द है</button>
+        <button class="chip" onclick="sendQuick(this)">चक्कर आ रहे हैं</button>
+        <button class="chip" onclick="sendQuick(this)">Iron badhane ke liye kya khayein?</button>
+        <button class="chip" onclick="sendQuick(this)">बच्चे की kick count कैसे करें?</button>
+      </div>
+
+      <!-- 🧠 JANANI MEMORY DASHBOARD -->
+      <div id="memoryWidget" style="margin: 0 15px 15px 15px; display: none;">
+        <div class="card" style="padding: 12px; margin-bottom: 0;">
+          <div class="card-title" style="font-size: 0.85rem; margin-bottom: 8px;">
+             🧠 Janani ki Yaad-daasht
+          </div>
+          <div id="memoryChipsContainer" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
+             <!-- Chips will be injected here -->
+          </div>
+          <div id="healthInsight" class="insight-card" style="display: none;">
+             <div style="font-size: 0.75rem; color: var(--text-soft); font-weight: 600;">Health Insight:</div>
+             <div id="healthInsightText" style="font-size: 0.82rem; color: var(--text-dark);">...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg ai">
+          <div class="msg-avatar">🤰</div>
+          <div class="msg-bubble">
+            प्रणाम! मैं जननी हूँ — आपकी pregnancy companion 🌸<br><br>
+            आप मुझसे हिंदी, Hinglish या English में बात कर सकती हैं।<br>
+            • अपनी <strong>LMP date</strong> बताएं → due date & week जानें<br>
+            • <strong>Symptoms</strong> बताएं → safe precautions पाएं<br>
+            • <strong>Report photo</strong> upload करें → analysis पाएं<br><br>
+            आज आप कैसा महसूस कर रही हैं? 💕
+          </div>
+        </div>
+      </div>
+
+      <!-- Hidden file input for chat image upload -->
+      <input type="file" id="chatImageInput" accept="image/*" style="display:none" onchange="handleChatImageUpload(event)" />
+
+      <!-- Advanced Input Area -->
+      <div class="advanced-input-area">
+        <div class="advanced-input-top">
+          <button class="icon-btn voice-btn" id="voiceBtn" aria-label="Voice Input" onclick="toggleVoice()" title="Voice se bolein">🎤</button>
+          <button class="icon-btn img-btn" aria-label="Upload Image" onclick="document.getElementById('chatImageInput').click()" title="Image upload karein">📷</button>
+        </div>
+        <div class="advanced-input-main">
+          <textarea class="advanced-chat-input" id="chatInput" placeholder="Sawaal poochein ya message type karein... 🌸" data-i18n="MSG_INPUT_PLACEHOLDER"
+            rows="1" onkeydown="handleKeydown(event)" oninput="autoResize(this)"></textarea>
+          <button class="advanced-send-btn" id="sendBtn" aria-label="Send" onclick="sendMessage()" title="Bhejein">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty Space for advanced scrolling -->
+    <div style="height: 10px;"></div>
+
+  </section>
+
+  <!-- ══ DIET PLAN PANEL ═══════════════════════════════════════ -->
+  <section class="panel" id="panel-diet" role="tabpanel">
+
+    <div class="card">
+      <div class="card-title" data-i18n="DIET_HUB_TITLE">🥗 Meal Timings & Diet Plan</div>
+      <p style="font-size:0.83rem; color:var(--text-soft); margin-bottom:14px;">Apne meal timings set karein taki Janani aapko sahi samay par remind kar sake.</p>
+      
+      <div class="diet-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Breakfast (Nashta)</label>
+            <input class="form-input" id="time-breakfast" type="time" value="08:30" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Lunch (Dopahar)</label>
+            <input class="form-input" id="time-lunch" type="time" value="13:30" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Dinner (Raat)</label>
+            <input class="form-input" id="time-dinner" type="time" value="20:30" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Region/Preference</label>
+            <select class="form-select" id="dietRegion">
+              <option value="north-indian">North Indian</option>
+              <option value="south-indian">South Indian</option>
+              <option value="veg">Vegetarian</option>
+            </select>
+          </div>
+        <button class="btn-primary" id="dietBtn" onclick="generateMultiDayDiet()">
+          <span id="dietBtnText">✨ Generate 3-Day Plan</span>
+          <div class="spinner" id="dietSpinner"></div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Diet Tabs -->
+    <div class="diet-tabs-container" id="dietTabsArea" style="display:none;">
+      <div class="diet-tabs">
+        <button class="diet-tab" onclick="switchDietDay('yesterday')" id="dt-yesterday">⬅️ Yesterday</button>
+        <button class="diet-tab active" onclick="switchDietDay('today')" id="dt-today">🌸 Today</button>
+        <button class="diet-tab" onclick="switchDietDay('tomorrow')" id="dt-tomorrow">Tomorrow ➡️</button>
+      </div>
+      <div class="diet-result visible" id="dietResult"></div>
+    </div>
+  </section>
+
+  <!-- ══ SYMPTOM PANEL ═════════════════════════════════════════ -->
+  <section class="panel" id="panel-symptom" role="tabpanel">
+
+    <div class="card">
+      <div class="card-title">🩺 Kya Mehsoos Ho Raha Hai?</div>
+      <p style="font-size:0.83rem; color:var(--text-soft); margin-bottom:14px;">Apna symptom chunein, main turant sahi salah dungi:</p>
+
+      <div class="symptom-grid">
+        <button class="symptom-card" id="sym-chakkar" onclick="analyzeSymptom('chakkar')" data-label="Chakkar (Dizziness)">
+          <span class="sym-icon">💫</span>
+          <span class="sym-label">Chakkar</span>
+        </button>
+        <button class="symptom-card" id="sym-dard" onclick="analyzeSymptom('pet-dard')" data-label="Pet Dard (Abdominal Pain)">
+          <span class="sym-icon">🤕</span>
+          <span class="sym-label">Pet Dard</span>
+        </button>
+        <button class="symptom-card" id="sym-ulti" onclick="analyzeSymptom('ulti-nausea')" data-label="Ulti / Nausea">
+          <span class="sym-icon">🤢</span>
+          <span class="sym-label">Ulti / Nausea</span>
+        </button>
+        <button class="symptom-card" id="sym-sujan" onclick="analyzeSymptom('sujan')" data-label="Sujan (Swelling)">
+          <span class="sym-icon">🦶</span>
+          <span class="sym-label">Sujan</span>
+        </button>
+        <button class="symptom-card" id="sym-saans" onclick="analyzeSymptom('saans')" data-label="Saans Phoolna">
+          <span class="sym-icon">😤</span>
+          <span class="sym-label">Saans Phoolna</span>
+        </button>
+        <button class="symptom-card" id="sym-sar" onclick="analyzeSymptom('sardard')" data-label="Sar Dard (Headache)">
+          <span class="sym-icon">🤯</span>
+          <span class="sym-label">Sar Dard</span>
+        </button>
+        <button class="symptom-card" id="sym-kamar" onclick="analyzeSymptom('kamar-dard')" data-label="Kamar Dard (Back Pain)">
+          <span class="sym-icon">🪑</span>
+          <span class="sym-label">Kamar Dard</span>
+        </button>
+        <button class="symptom-card" id="sym-bleeding" onclick="analyzeSymptom('bleeding')" data-label="Bleeding">
+          <span class="sym-icon">🩸</span>
+          <span class="sym-label">Bleeding</span>
+        </button>
+        <button class="symptom-card" id="sym-nahi" onclick="analyzeSymptom('kick-nahi')" data-label="Baby Kick Nahi">
+          <span class="sym-icon">👶</span>
+          <span class="sym-label">Baby Kick Nahi</span>
+        </button>
+        <button class="symptom-card" id="sym-bukhar" onclick="analyzeSymptom('bukhar')" data-label="Bukhar (Fever)">
+          <span class="sym-icon">🌡️</span>
+          <span class="sym-label">Bukhar</span>
+        </button>
+        <button class="symptom-card" id="sym-neend" onclick="analyzeSymptom('neend')" data-label="Neend Nahi">
+          <span class="sym-icon">😴</span>
+          <span class="sym-label">Neend Nahi</span>
+        </button>
+        <button class="symptom-card" id="sym-mood" onclick="analyzeSymptom('mood-swings')" data-label="Mood Swings">
+          <span class="sym-icon">😢</span>
+          <span class="sym-label">Mood Swings</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="symptom-result" id="symptomResult"></div>
+
+    <div class="tip-box">
+      <span class="tip-icon">⚠️</span>
+      <span><strong>Dhyan den:</strong> Agar tez dard, bleeding, ya behoshi ho toh <strong>turant</strong> hospital jayein ya 112 call karein. Ye AI salah doctor ki jagah nahi le sakta.</span>
+    </div>
+
+  </section>
+
+  <!-- (LMP and Report content moved to Profile) -->
+
+  <!-- ══ PROFILE PANEL ═══════════════════════════════════════════ -->
+  <section class="panel" id="panel-profile" role="tabpanel">
+
+    <div class="card">
+      <div class="card-title" data-i18n="PROFILE_TITLE">👤 User Profile</div>
+      <p style="font-size:0.83rem; color:var(--text-soft); margin-bottom:16px;" data-i18n="PROFILE_SUB">Aapki detail Janani AI ko behtar aur personal salah dene mein madad karti hai. (Data locally aapke device me he safe rehta hai)</p>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="profileName" data-i18n="LABEL_NAME">Aapka Naam</label>
+          <input class="form-input" id="profileName" type="text" placeholder="Jaise: Anjali" data-i18n="PLACEHOLDER_NAME" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="profileAge" data-i18n="LABEL_AGE">Aapki Umar</label>
+          <input class="form-input" id="profileAge" type="number" placeholder="Jaise: 26" data-i18n="PLACEHOLDER_AGE" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="profileWeight">Wajan (Weight in kg)</label>
+          <input class="form-input" id="profileWeight" type="number" placeholder="Jaise: 65" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="profileLMP" data-i18n="LABEL_LMP">Aapka LMP (Last Period)</label>
+          <input class="form-input" id="profileLMP" type="date" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="profileState">Rajya (State)</label>
+          <input class="form-input" id="profileState" type="text" placeholder="Jaise: Uttar Pradesh" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="profileDistrict">Zila (District)</label>
+          <input class="form-input" id="profileDistrict" type="text" placeholder="Jaise: Lucknow" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="profileLanguage" data-i18n="LABEL_LANG">Preferred Language (Bhasha)</label>
+          <select class="form-select" id="profileLanguage" onchange="updateProfileFromSettings()">
+            <option value="hindi">Hindi (Default)</option>
+            <option value="english">English</option>
+            <option value="hinglish">Hinglish (Mix)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:20px;">
+        <label class="form-label" for="profileNotes">Special Notes (Koi bimari ya pasand/napasand?)</label>
+        <textarea class="form-input" id="profileNotes" rows="2" placeholder="Jaise: Mujhe doodh pasand nahi, ya thyroid hai..."></textarea>
+      </div>
+
+      <button class="btn-primary" id="updateProfileBtn" onclick="updateProfileFromSettings()" data-i18n="BTN_UPDATE" style="width:100%;">💾 Profile Update Karein</button>
+    </div>
+
+    <!-- ══ MOVED: LMP CALCULATOR ══ -->
+    <div class="card" style="margin-top:20px;">
+      <div class="card-title" data-i18n="LMP_TITLE">📅 Pregnancy Calculator (LMP)</div>
+      <div class="form-row" style="margin-bottom:14px;">
+        <div class="form-group">
+          <label class="form-label" for="lmpDate" data-i18n="LMP_LABEL">LMP Pehla Din</label>
+          <input class="form-input" id="lmpDate" type="date" onchange="calculateLMP()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="lmpCycle">Cycle Length</label>
+          <select class="form-select" id="lmpCycle" onchange="calculateLMP()">
+            <option value="28" selected>28 days</option>
+            <option value="25">25 days</option>
+            <option value="30">30 days</option>
+          </select>
+        </div>
+      </div>
+      <div class="lmp-result" id="lmpResult">
+        <div class="lmp-stat"><div class="stat-value" id="lmpWeek">—</div><div class="stat-label">Week</div></div>
+        <div class="stat-value" id="lmpDueDate" style="font-size:1rem; color:var(--rose); padding:8px 0;">—</div>
+        <div class="stat-label">Expected Due Date</div>
+      </div>
+      <div class="week-progress" id="weekProgress" style="display:none;">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- ══ NEW: GOOGLE SHEETS CLOUD MEMORY ══ -->
+    <div class="card" style="margin-top:20px; border: 1.5px solid var(--sage);">
+      <div class="card-title">☁️ Google Sheet Cloud Memory</div>
+      <p style="font-size:0.83rem; color:var(--text-soft); margin-bottom:12px;">Apni conversation history aur health trends ko Google Sheet mein save karein taki Janani aapko pichhle records ke adhar par aur bhi customized jawab de sake.</p>
+      
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="form-label">Google Script Web App URL</label>
+        <input class="form-input" id="googleScriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveGoogleConfig()" />
+        <p style="font-size:0.7rem; color:var(--text-soft); margin-top:4px;">(Ye URL aapko Google Drive setup se milega.)</p>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+        <span style="font-size:0.85rem; font-weight:600;">Auto-sync Chat?</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="cloudSyncToggle" onchange="saveGoogleConfig()">
+          <span class="slider"></span>
+        </label>
+      </div>
+      
+      <button class="btn-secondary" onclick="testSheetSync()" style="width:100%; margin-top:14px;">🔄 Test Sync & Fetch context</button>
+      <div id="syncStatus" style="font-size:0.75rem; color:var(--sage); margin-top:8px; min-height:1rem;"></div>
+    </div>
+
+    <!-- ══ NEW: JANANI TRAINING CENTER ══ -->
+    <div class="card" style="margin-top:20px; border: 2px solid var(--rose);">
+      <div class="card-title">🧠 Train Janani (Knowledge Base)</div>
+      <p style="font-size:0.83rem; color:var(--text-soft); margin-bottom:12px;">App ko doctors ki videos ya websites se "sikhaayein" taaki wo aur bhi behtar jawab de sake.</p>
+      
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="form-label">Web/YouTube Link</label>
+        <div style="display:flex; gap:8px;">
+          <input class="form-input" id="trainUrl" type="url" placeholder="https://youtube.com/... ya blog link" />
+          <button class="btn-primary" onclick="trainFromUrl()" id="trainBtn" style="white-space:nowrap; padding:0 15px;">Train 🚀</button>
+        </div>
+      </div>
+      
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="form-label">Ya fir Transcript Paste Karein (Manual)</label>
+        <textarea class="form-input" id="trainText" rows="2" placeholder="Doctors ki video ka text yahan paste karein..."></textarea>
+        <button class="btn-secondary" onclick="trainFromText()" style="width:100%; margin-top:8px;">📝 Manual Learn</button>
+      </div>
+
+      <div id="trainingStatus" style="font-size:0.75rem; color:var(--rose); margin-bottom:10px; min-height:1rem;"></div>
+
+      <div class="card-title" style="font-size:0.9rem; border-top:1px solid var(--border); padding-top:10px; margin-top:10px;">📚 Saved Knowledge Sources</div>
+      <div id="knowledgeList" style="max-height:200px; overflow-y:auto; font-size:0.8rem; background:var(--bg-app); border-radius:8px; padding:10px;">
+        <em>Janani abhi seekh rahi hai... koi source nahi mila.</em>
+      </div>
+    </div>
+
+    <!-- ══ MOVED: REPORT UPLOAD ══ -->
+    <div class="card" style="margin-top:20px;" id="profileReportCard">
+      <div class="card-title" data-i18n="REPORT_TITLE">📊 Medical Report Analyze</div>
+      <div class="upload-zone" id="uploadZone" onclick="document.getElementById('reportFileInput').click()">
+        <div class="upload-icon">📤</div>
+        <p data-i18n="REPORT_SUB"><strong>Photo Click/Upload Karein</strong></p>
+      </div>
+      <input type="file" id="reportFileInput" accept="image/*,application/pdf" style="display:none" onchange="handleReportUpload(event)" />
+      <img class="preview-img" id="reportPreview" />
+      <div style="margin-top:14px; display:flex; gap:10px;" id="reportActions">
+        <button class="btn-primary" id="analyzeBtn" onclick="analyzeReport()" style="display:none;" data-i18n="BTN_ANALYZE">🔬 Analyze</button>
+      </div>
+      <div class="report-result" id="reportResult"></div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <div class="card-title">🧠 My Data (Janani Memory)</div>
+      <p style="font-size:0.83rem; color:var(--text-soft); margin-bottom:12px;">Janani ke saath hui baat-cheet se yaad rakhi hui baatein:</p>
+      
+      <div id="myDataContainer" style="background:var(--bg-card); border:1.5px solid var(--border); border-radius:var(--radius-sm); padding:14px; font-size:0.85rem; line-height:1.6; color:var(--text-dark);">
+        <em>Abhi tak koi extra details save nahi hui hain.</em>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button class="btn-secondary" onclick="clearMyData()">🗑️ Clear Data</button>
+      </div>
+    </div>
+
+  </section>
+
+</div><!-- /app-wrapper -->
+
+<!-- ══ ONBOARDING OVERLAY ══════════════════════════════════════ -->
+<div class="onboarding-overlay" id="onboardingScreen">
+  <div class="onboarding-card">
+    <!-- Step 1: Welcome & Privacy -->
+    <div id="onboardStep1">
+      <div class="onboarding-header">
+        <div class="emoji-big">🌸</div>
+        <h2 data-i18n="ONBOARD_TITLE">Janani AI mein aapka swagat hai</h2>
+        <p data-i18n="ONBOARD_SUB">Aapki pregnancy ka har kadam, humare saath.</p>
+      </div>
+      <div class="tip-box" style="margin-bottom:20px;">
+        <span class="tip-icon">🛡️</span>
+        <span data-i18n="ONBOARD_PRIVACY">Aapka data 100% private hai aur sirf aapke phone mein store hota hai. Hum koi data server par nahi bhejte.</span>
+      </div>
+      <button class="btn-primary" onclick="nextOnboardStep()" data-i18n="BTN_NEXT">Aage Badhein ➡️</button>
+    </div>
+
+    <!-- Step 2: User Details -->
+    <div id="onboardStep2" style="display:none;">
+      <div class="onboarding-header">
+        <h2 data-i18n="ONBOARD_STEP2">Aapki Details</h2>
+        <p data-i18n="ONBOARD_STEP2_SUB">Janani ko aapke baare mein batayein:</p>
+      </div>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="form-label">Aapka Naam</label>
+        <input class="form-input" id="onboardName" type="text" placeholder="Jaise: Priyanka" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Umar (Age)</label>
+          <input class="form-input" id="onboardAge" type="number" placeholder="26" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Wajan (Weight in kg)</label>
+          <input class="form-input" id="onboardWeight" type="number" placeholder="60" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">LMP Date</label>
+          <input class="form-input" id="onboardLmp" type="date" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Rajya (State)</label>
+          <input class="form-input" id="onboardState" type="text" placeholder="Bihar, Maharashtra, etc." />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Zila (District)</label>
+        <input class="form-input" id="onboardDistrict" type="text" placeholder="Jaise: Patna, Nashik, etc." />
+      </div>
+      <div class="form-group" style="margin-top:20px;">
+        <button class="btn-primary" onclick="completeOnboarding()" data-i18n="BTN_START">✨ Janani Start Karein</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ API KEY MODAL ══════════════════════════════════════════ -->
+<div class="modal-overlay" id="apiModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h3 id="modalTitle">🔑 Setup AI Provider</h3>
+    <p>Apna favorite AI provider chunein aur uski API key daalein.</p>
+    
+    <div class="form-group" style="margin-bottom: 12px;">
+      <label class="form-label" for="apiProvider">AI Provider (Model)</label>
+      <select class="form-select" id="apiProvider" onchange="updateProviderHint()">
+        <option value="google">Google Gemini (Free) - gemini-2.0-flash</option>
+        <option value="openrouter">OpenRouter (DeepSeek/Llama) - free models</option>
+        <option value="openai">OpenAI (ChatGPT) - gpt-4o-mini</option>
+        <option value="groq">Groq (Ultra Fast Llama) - llama-3.3-70b</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="apiKeyInput" id="apiKeyLabel">API Key</label>
+      <input class="form-input" id="apiKeyInput" type="password" placeholder="Aapki API Key..." />
+      <div id="apiHint" style="font-size:0.75rem; color:var(--text-soft); margin-top:6px;">
+        Google AI Studio se free key banayein.
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeApiModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveApiKey()">💾 Save Karein</button>
+    </div>
+  </div>
+</div>
+
+  <nav class="mobile-nav">
+    <button class="nav-item active" id="m-tab-chat" onclick="switchTab('chat')">
+      <span class="nav-icon">💬</span>
+      <span data-i18n="TAB_CHAT">Talk</span>
+    </button>
+    <button class="nav-item" id="m-tab-diet" onclick="switchTab('diet')">
+      <span class="nav-icon">🥗</span>
+      <span data-i18n="TAB_DIET">Diet</span>
+    </button>
+    <button class="nav-item-center" onclick="triggerCamera()" title="Click Photo of Document">
+      📸
+    </button>
+    <button class="nav-item" id="m-tab-symptom" onclick="switchTab('symptom')">
+      <span class="nav-icon">🩺</span>
+      <span data-i18n="TAB_SYMPTON">Symptoms</span>
+    </button>
+    <button class="nav-item" id="m-tab-profile" onclick="switchTab('profile')">
+      <span class="nav-icon">👥</span>
+      <span data-i18n="TAB_PROFILE">Profile</span>
+    </button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
